@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spaced-Repetition Study Tracker</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+            <path d="M9 16l2 2 4-4"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>Review Cadence</h1>
+          <div class="brand-date" id="todayLabel"></div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button type="button" class="btn" id="intervalsBtn" title="Configure review intervals">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+          <span id="intervalsBadge">+1, +3, +7, +14d</span>
+        </button>
+        <button type="button" class="btn" id="exportBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          Export JSON
+        </button>
+        <button type="button" class="btn" id="importBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+          Import JSON
+        </button>
+        <input type="file" id="importFileInput" accept="application/json,.json" class="sr-only" />
+      </div>
+    </header>
+
+    <!-- Summary Stats -->
+    <section class="stats-grid" aria-label="Study summary">
+      <div class="stat-card">
+        <div class="stat-label">Due Today</div>
+        <div class="stat-value is-primary" id="statDueToday">0</div>
+        <div class="stat-sub" id="statDueSub">0 completed</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Overdue</div>
+        <div class="stat-value" id="statOverdue">0</div>
+        <div class="stat-sub">Unchecked past dates</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Next 7 Days</div>
+        <div class="stat-value" id="statUpcoming">0</div>
+        <div class="stat-sub">Scheduled reviews</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Topics Logged</div>
+        <div class="stat-value is-success" id="statTopics">0</div>
+        <div class="stat-sub" id="statCompletionRate">0% passes done</div>
+      </div>
+    </section>
+
+    <!-- Log Today's Material -->
+    <section class="card" aria-label="Log study material">
+      <div class="card-header">
+        <h2 class="card-title">Log Study Material</h2>
+      </div>
+      <form id="addForm">
+        <div class="form-grid">
+          <div class="field">
+            <label for="materialInput">Material / Topic *</label>
+            <input type="text" id="materialInput" class="input" placeholder="e.g., Cardiology — Heart Failure pp. 42–60" required />
+          </div>
+          <div class="field">
+            <label for="subjectInput">Subject / Tag</label>
+            <input type="text" id="subjectInput" class="input" list="subjectSuggestions" placeholder="e.g., Internal Medicine" />
+            <datalist id="subjectSuggestions"></datalist>
+          </div>
+          <div class="field">
+            <label for="dateInput">Date Read *</label>
+            <input type="date" id="dateInput" class="input" required />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label for="notesInput">Notes / Page Range (optional)</label>
+            <input type="text" id="notesInput" class="input" placeholder="Key chapters, high-yield pages, or weak areas to revisit" />
+          </div>
+          <button type="submit" class="btn btn-primary" style="height: 40px; padding: 0 18px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            Schedule Reviews
+          </button>
+        </div>
+        <div class="preview-strip" id="schedulePreview" aria-live="polite"></div>
+      </form>
+    </section>
+
+    <!-- Main Views -->
+    <section class="card" aria-label="Review schedule views">
+      <div class="tabs-bar">
+        <div class="tabs" role="tablist">
+          <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="today" id="tabToday">
+            Due Today <span class="badge badge-primary" id="badgeToday">0</span>
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="upcoming" id="tabUpcoming">
+            Upcoming <span class="badge" id="badgeUpcoming">0</span>
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="all" id="tabAll">
+            All Material <span class="badge" id="badgeAll">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- View 1: Due Today -->
+      <div id="viewToday"></div>
+
+      <!-- View 2: Upcoming -->
+      <div id="viewUpcoming" style="display: none;"></div>
+
+      <!-- View 3: All Material -->
+      <div id="viewAll" style="display: none;">
+        <div class="filter-bar">
+          <input type="search" id="searchInput" class="input" placeholder="Search topics or notes..." />
+          <select id="subjectFilter" class="select" aria-label="Filter by subject">
+            <option value="">All Subjects</option>
+          </select>
+        </div>
+        <div id="allMaterialList" class="review-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Settings / Intervals Modal -->
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal">
+      <h2 id="settingsTitle">Review Intervals &amp; Data</h2>
+      <p>Customize the day offsets added to new topics (comma-separated positive whole numbers). Existing topics keep their scheduled dates.</p>
+      <div class="field">
+        <label for="intervalsInput">Review days after reading</label>
+        <input type="text" id="intervalsInput" class="input" placeholder="1, 3, 7, 14" />
+      </div>
+      <div style="margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+        <span style="font-size: 0.83rem; color: var(--text-muted);">Need a fresh start?</span>
+        <button type="button" class="btn btn-danger btn-sm" id="clearAllTriggerBtn">Clear All Data</button>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="closeSettingsBtn">Cancel</button>
+        <button type="button" class="btn btn-primary" id="saveSettingsBtn">Save Intervals</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal (Delete / Clear / Import) -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal">
+      <h2 id="confirmTitle">Confirm Action</h2>
+      <p id="confirmMessage"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="confirmCancelBtn">Cancel</button>
+        <button type="button" class="btn btn-primary" id="confirmOkBtn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Review Cadence",
+  "version": "0.1.0",
+  "description": "Schedule and track spaced-repetition study reviews.",
+  "action": {
+    "default_title": "Open Review Cadence"
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
+}
